@@ -1,7 +1,7 @@
 ---
 name: muse-space-publisher
 description: 把用户在 Muse 里做好的空间整理成符合「muse-space 规范 v1」的空间包，发布到用户自己的 GitHub 公开仓库，用于在社区平台上分享。用户说"发布空间""分享空间""把空间上传到 GitHub""更新已发布的空间"时使用。
-version: 1.0.0
+version: 1.0.1
 spec: muse-space/1
 ---
 
@@ -16,7 +16,6 @@ spec: muse-space/1
 | 信息 | 是否必需 | 说明 |
 | --- | --- | --- |
 | 空间名称 | 必需 | 必须是用户 Muse 里已有的空间。名称不明确时，列出用户的空间让他选。 |
-| 认领码 | 必需 | 格式 `MS-XXXX-XXXX`，用户在社区平台"个人中心"里复制。没有认领码，平台不会接受这个仓库。 |
 | 仓库英文名 | 可选 | 只能用小写字母、数字和连字符。用户没给就根据空间名生成，并让用户确认。 |
 | 作者昵称 | 可选 | 显示在平台上。默认用 GitHub 用户名。 |
 | 作者的 Muse 邀请码 | 可选 | 会展示在空间详情页上。 |
@@ -186,7 +185,6 @@ MIT
   "cover": "screenshots/01.png",
   "author": {
     "name": "{作者昵称}",
-    "claimCode": "{认领码}",
     "inviteCode": "{作者的 Muse 邀请码，没有就留空字符串}",
     "links": {
       "bilibili": "",
@@ -223,7 +221,7 @@ MIT
 [✓] USAGE.md 有至少 3 条常用指令、2 条常见问题
 [✓] screenshots/ 有 1–6 张图，01 为主界面，无个人数据
 [✓] SPACE.md 有搭建步骤、所需应用、安全声明，没有无关操作
-[✓] muse-space.json 是合法 JSON，分类和认领码已填
+[✓] muse-space.json 是合法 JSON，分类已填
 [✓] LICENSE 已添加
 ```
 

@@ -6,14 +6,13 @@ Muse 空间发布工具：让 Muse 把你做好的空间整理成符合「muse-s
 
 ## 怎么用
 
-在社区平台"发布空间"页面复制发布提示词（平台会自动填好你的认领码），发给 Muse。提示词长这样：
+在社区平台"发布空间"页面复制发布提示词，发给 Muse。提示词长这样：
 
 ```
 请使用这个发布工具，把我的 Muse 空间发布到 GitHub：
-https://raw.githubusercontent.com/YT-smart/muse-space-kit/v1.0.0/SKILL.md
+https://raw.githubusercontent.com/YT-smart/muse-space-kit/v1.0.1/SKILL.md
 
 空间名称：{空间名称}
-认领码：{认领码}
 
 先完整阅读上面的文件，再严格按里面的步骤执行；缺信息就停下来问我。
 ```

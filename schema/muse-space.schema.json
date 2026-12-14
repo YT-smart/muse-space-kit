@@ -25,11 +25,10 @@
     "cover": { "type": "string", "pattern": "^screenshots/01\\.(png|jpg|jpeg)$" },
     "author": {
       "type": "object",
-      "required": ["name", "claimCode", "inviteCode", "links"],
+      "required": ["name", "inviteCode", "links"],
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string", "minLength": 1, "maxLength": 30 },
-        "claimCode": { "type": "string", "pattern": "^MS-[A-Z0-9]{4}-[A-Z0-9]{4}$" },
         "inviteCode": { "type": "string" },
         "links": {
           "type": "object",
