@@ -10,7 +10,7 @@ Muse 空间发布工具：让 Muse 把你做好的空间整理成符合「muse-s
 
 ```
 请使用这个发布工具，把我的 Muse 空间发布到 GitHub：
-https://raw.githubusercontent.com/YT-smart/muse-space-kit/v1.0.2/SKILL.md
+https://raw.githubusercontent.com/YT-smart/muse-space-kit/v1.0.3/SKILL.md
 
 空间名称：{空间名称}
 
