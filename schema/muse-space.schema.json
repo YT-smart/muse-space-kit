@@ -3,7 +3,7 @@
   "$id": "muse-space/1",
   "title": "muse-space.json（规范 v1）",
   "type": "object",
-  "required": ["spec", "name", "version", "category", "tags", "summary", "requiredApps", "cover", "author"],
+  "required": ["spec", "name", "version", "category", "tags", "summary", "requiredApps", "cover"],
   "additionalProperties": false,
   "properties": {
     "spec": { "const": "1" },
@@ -22,26 +22,6 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
     },
-    "cover": { "type": "string", "pattern": "^screenshots/01\\.(png|jpg|jpeg)$" },
-    "author": {
-      "type": "object",
-      "required": ["name", "inviteCode", "links"],
-      "additionalProperties": false,
-      "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 30 },
-        "inviteCode": { "type": "string" },
-        "links": {
-          "type": "object",
-          "required": ["bilibili", "douyin", "xiaohongshu", "x"],
-          "additionalProperties": false,
-          "properties": {
-            "bilibili": { "type": "string" },
-            "douyin": { "type": "string" },
-            "xiaohongshu": { "type": "string" },
-            "x": { "type": "string" }
-          }
-        }
-      }
-    }
+    "cover": { "type": "string", "pattern": "^screenshots/01\\.(png|jpg|jpeg)$" }
   }
 }
