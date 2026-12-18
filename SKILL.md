@@ -1,7 +1,7 @@
 ---
 name: muse-space-publisher
 description: 把用户在 Muse 里做好的空间整理成符合「muse-space 规范 v1」的空间包，发布到用户自己的 GitHub 公开仓库，用于在社区平台上分享。用户说"发布空间""分享空间""把空间上传到 GitHub""更新已发布的空间"时使用。
-version: 1.0.5
+version: 1.0.6
 spec: muse-space/1
 ---
 
@@ -35,7 +35,7 @@ spec: muse-space/1
 2. 检查是否已连接 GitHub。
    - 已连接：告诉用户将使用哪个 GitHub 账号。
    - 未连接：告诉用户在 Muse 的"连接的应用"里连接 GitHub，等用户说"好了"再继续。
-   - 用户不想连接或无法连接：进入**手动模式**（见文末），其余步骤照做，只是最后不推送，而是把所有文件交给用户。
+   - 用户不想连接或无法连接：问一下 GitHub 用户名后照常继续。推送走 SSH，不依赖连接器；只是第 10 步第 5 条（设置仓库信息）跳过。
 
 ## 第 2 步：导出源码到 src/
 
@@ -217,31 +217,53 @@ MIT
 
 ## 第 10 步：创建仓库并上传
 
-除了下面写明要用户点一下的地方，这一步全部由你完成，不要让用户自己传文件，也不要让用户在几种做法里选。
+这一步只有两件事需要用户在浏览器里点：创建仓库、添加 SSH 密钥。你把两件事放在**同一条消息**里一次交代清楚，用户做完回一句"好了"，其余全部由你完成。不要让用户自己传文件，也不要让用户在几种做法里选。
 
-1. **建仓库。** 在用户账号下新建**公开**空仓库 `muse-space-{仓库英文名}`，不自动生成 README、.gitignore、LICENSE。
-   - 先用 GitHub 连接器建。
-   - 返回 403 或没有建仓库权限时，给用户一个预填好的创建链接，请用户在已登录 GitHub 的浏览器里打开，确认后点 "Create repository"，回一句"好了"：
-     ```
-     https://github.com/new?owner={用户名}&name=muse-space-{仓库英文名}&description={summary，URL 编码}&visibility=public
-     ```
-     用户说"好了"后，确认仓库已存在且是空的，再继续。
-   - 同名仓库已存在时，不要覆盖，问用户换个名字。
-2. **设置仓库信息。** 用连接器或 API 设置（没有权限就跳过，不要让用户去设）：
+1. **准备 SSH 密钥。** 先测试 `ssh -T git@github.com`：
+   - 返回 `Hi {用户名}! You've successfully authenticated`：已经设置过，这次不用用户加密钥。
+   - 没设置过：生成一把专用密钥 `ssh-keygen -t ed25519 -C muse -f ~/.ssh/muse_github -N ""`，并在 `~/.ssh/config` 里让 `github.com` 使用这把密钥。
+   - **私钥绝不能发给用户或写进任何文件、仓库。**
+2. **请用户操作。** GitHub 连接器没有建仓库权限，不要先试，直接给链接。按下面的格式发给用户（已设置过 SSH 就只发第一项）：
+
+   ````
+   还差两步需要你在已登录 GitHub 的浏览器里点一下：
+
+   1. 创建仓库：打开下面的链接，名称和描述已填好，保持 Public，直接点 "Create repository"。
+      https://github.com/new?owner={用户名}&name=muse-space-{仓库英文名}&description={summary，URL 编码}&visibility=public
+
+   2. 添加推送密钥（只需这一次，以后发布不用再加）：打开 https://github.com/settings/ssh/new
+      - Title：muse
+      - Key type：Authentication Key
+      - Key：粘贴下面整行
+      ```
+      {~/.ssh/muse_github.pub 的整行内容}
+      ```
+      点 "Add SSH key"。这把密钥只用来推送空间仓库，不想用了随时可以在 GitHub 的 SSH keys 设置里删掉。
+
+   都弄好后回我一句"好了"。
+   ````
+
+   - 链接里的仓库名不能有空格和中文，`description` 要做 URL 编码。
+   - 同名仓库已存在时，不要覆盖，换个名字重新给链接。
+3. **确认。** 用户说"好了"后：确认仓库已存在且是空的；再测一次 `ssh -T git@github.com`，通了再继续。不通就检查公钥是否完整粘贴、GitHub 账号是否一致，告诉用户具体哪里要改。
+4. **推送全部文件。** 在空间包目录里：
+   ```
+   git init
+   git add .
+   git commit -m "发布 {空间名称} v1.0.0"
+   git branch -M main
+   git remote add origin git@github.com:{用户名}/muse-space-{仓库英文名}.git
+   git push -u origin main
+   ```
+   - 只用 SSH + git 推送。不能用 SSH 时（没有命令行环境，或用户不愿意添加密钥），按文末**手动模式**处理。
+5. **设置仓库信息。** 用连接器或 API 设置（没有权限就跳过，不要让用户去设）：
    - Description：`summary` 的内容。
    - Homepage（仓库右侧 About 里的网站）：`https://bosiai.xyz`
    - Topics：`muse-space`。
-3. **推送文本文件。** 用 GitHub 连接器把所有文本文件推送到默认分支，提交信息：`发布 {空间名称} v1.0.0`。
-4. **推送图片。** 截图、WebP 图标等二进制文件转成 base64，用已授权的 GitHub API 推送，不要用只收文本的推送工具：
-   - 用 Contents API 逐个上传：`PUT /repos/{用户名}/muse-space-{仓库英文名}/contents/{路径}`，请求体 `{"message": "添加图片 {路径}", "content": "{文件的 base64}"}`。`content` 里只放 base64 本身，不要带 `data:image/png;base64,` 前缀，也不要换行。
-     更新已有图片时，先 `GET` 同一路径拿到 `sha`，放进请求体一起提交。
-   - 或用 Git Data API 建 blob（`encoding: "base64"`）后和文本文件一起提交。
-   - 不要把 base64 交给只收文本、会自己再编码一次的推送工具，那样存进仓库的是一串字母，图片打不开。
-   - 环境里 git 已经能直接推送（不需要任何配置）时，也可以用 git 一次推送全部文件。不要让用户生成 SSH 密钥或访问令牌。
-5. **检查图片。** 打开 `screenshots/01.png` 等图片的 raw 地址，确认能正常显示，没有变成乱码或 0 字节。
-6. **检查。** 打开仓库首页，确认目录结构完整、README 封面图能显示、右侧 About 有描述和网站链接。
-7. 不要打标签，也不要创建 Release。平台直接读取默认分支上的最新提交，不需要压缩包。
-8. 告诉用户：
+6. **检查图片。** 打开 `screenshots/01.png` 等图片的 raw 地址，确认能正常显示，没有变成乱码或 0 字节。
+7. **检查。** 打开仓库首页，确认目录结构完整、README 封面图能显示；第 5 条设置成功的话，右侧 About 有描述和网站链接。
+8. 不要打标签，也不要创建 Release。平台直接读取默认分支上的最新提交，不需要压缩包。
+9. 告诉用户：
 
 ```
 空间已发布到 GitHub：https://github.com/{用户名}/muse-space-{仓库英文名}
@@ -272,9 +294,9 @@ muse-space-{仓库英文名}/
 1. 确认要更新的仓库。
 2. 重新导出源码，重复第 2–9 步中有变化的部分。
 3. 版本号加一：小改动改第三段（1.0.0 → 1.0.1），新增功能改第二段（1.0.1 → 1.1.0）。`muse-space.json` 和 SPACE.md 标题里的版本号同时改。
-4. 按第 10 步第 3、4 条推送改动，提交信息 `更新 {空间名称} v{新版本号}`。不打标签，不建 Release。
+4. 在本地仓库里 `git add .`、`git commit -m "更新 {空间名称} v{新版本号}"`、`git push`（SSH 已设置过，不用再加密钥）。不打标签，不建 Release。
 5. 告诉用户：平台会自动发现新版本，审核通过后别人安装的就是新版本。
 
-## 手动模式（不连接 GitHub 时）
+## 手动模式（不能用 SSH 时）
 
-第 1–9 步照常执行。第 10 步：仓库用上面的预填链接请用户点一下创建，文件用 GitHub API 上传，做法同上。都用不了时，才按最终仓库结构依次输出每个文本文件的完整内容（每个文件一个代码块，上方写路径），请用户自己上传。
+第 1–9 步照常执行。第 10 步：仓库照样用预填链接请用户创建；然后按最终仓库结构依次输出每个文本文件的完整内容（每个文件一个代码块，上方写路径），并把截图等图片文件交给用户，请用户在仓库页面 "Add file → Upload files" 按原路径上传。
